@@ -1,38 +1,423 @@
+/* ==========================================================================
+   Lista de compras · tema CodeCrab Community
+   Carrega depois do Bulma (index.html) para sobrescrever o que for preciso.
+
+   Ganchos que o main.js usa e que NÃO podem mudar de nome:
+   #form-itens · #receber-item · #lista-de-itens · #itens-comprados
+   li.item-compra[data-value] · input[type=checkbox] · input[type=text]
+   .deletar · .is-flex · .is-justify-content-space-between · .is-clickable · .is-size-5
+   Modelo "comprado" do README: span.itens-comprados dentro de #itens-comprados
+   ========================================================================== */
+
+:root {
+    /* Cores amostradas do PDF da identidade */
+    --noite: #18073B;
+    --noite-brilho: #284572;
+    --amarelo: #FFCD00;
+    --caranguejo: #FD3321;
+    --branco: #FFFFFF;
+
+    /* Derivados (sugestão): branco sobre a noite, para painel e texto secundário */
+    --painel: #281849;
+    --texto-suave: #ADA7BA;
+    --linha: rgb(255 255 255 / .18);
+    --contorno: rgb(255 255 255 / .55);
+
+    /* Contrail One é a fonte do "< community >" no PDF. Craggy (wordmark) não está no Google Fonts. */
+    --fonte: "Contrail One", "Trebuchet MS", system-ui, sans-serif;
+
+    --alvo: 2.75rem; /* 44px: área mínima de toque */
+}
+
+/* ---------- Base ---------- */
+
 html {
-    background: linear-gradient(177.52deg, #4574E3 2.11%, #154580 81.34%);
-    background-repeat: no-repeat;
-    height: 100%;
+    background: var(--noite);
+    color-scheme: dark;
 }
 
 body {
-    font-family: 'Montserrat', 'sans-serif', 'Mansalva', cursive;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: var(--fonte);
+    font-size: 1.25rem;
+    line-height: 1.35;
+    color: var(--branco);
+    /* Brilho azul no canto inferior esquerdo, como nos fundos da identidade */
+    background:
+        radial-gradient(ellipse 90% 55% at 0% 100%, rgb(40 69 114 / .95), rgb(40 69 114 / 0) 70%),
+        var(--noite);
 }
 
-h2, footer {
-    font-family: 'Mansalva';
-}
-
-button {
-    border: none;
-}
-
-.itens-comprados {
-text-decoration: line-through;
-}
-
-.borda-lista {
-    border-bottom: dotted 2px blue;
-}
-
-input:disabled {
-    border: none;
-    background: none;
-    color: black;
+:where(a, button, input):focus-visible {
+    outline: 3px solid var(--amarelo);
+    outline-offset: 3px;
 }
 
 input {
-    border: none;
-    background: none;
-    color: black;
+    -webkit-user-select: text;
+    user-select: text; /* o Bulma .is-unselectable impediria digitar no Safari */
 }
 
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Página e topo ---------- */
+
+.pagina {
+    width: min(100% - 2rem, 40rem);
+    margin-inline: auto;
+    padding-block: 1.5rem 3rem;
+}
+
+.topo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.topo__logo {
+    flex: none;
+    width: auto;
+    height: 5.5rem;
+}
+
+.topo__titulo {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(2.25rem, 11vw, 3.75rem);
+    line-height: .95;
+    text-transform: uppercase;
+    color: var(--amarelo);
+    text-shadow: 3px 3px 0 var(--caranguejo);
+    text-wrap: balance;
+}
+
+/* ---------- Formulário ---------- */
+
+.novo-item {
+    display: grid;
+    gap: .75rem;
+}
+
+#receber-item {
+    min-height: 3.5rem;
+    padding: 0 1rem;
+    font: inherit;
+    color: var(--branco);
+    background: rgb(0 0 0 / .3);
+    border: 2px solid var(--contorno);
+    border-radius: 0;
+}
+
+#receber-item::placeholder {
+    color: rgb(255 255 255 / .7);
+    opacity: 1;
+}
+
+#receber-item:focus-visible {
+    border-color: var(--amarelo);
+    outline-offset: 2px;
+}
+
+.botao-salvar {
+    min-height: 3.5rem;
+    padding: 0 1.75rem;
+    font: inherit;
+    font-size: 1.375rem;
+    color: var(--noite);
+    background: var(--amarelo);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    /* sombra dura, sem blur: lembra a pixel art e não é cortada pelo anel de foco */
+    box-shadow: 4px 4px 0 var(--caranguejo);
+    transition: transform .08s steps(2), box-shadow .08s steps(2);
+}
+
+.botao-salvar:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--caranguejo);
+}
+
+.botao-salvar:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--caranguejo);
+}
+
+@media (min-width: 36rem) {
+    .novo-item {
+        grid-template-columns: 1fr auto;
+    }
+}
+
+/* ---------- Seções ---------- */
+
+.secao {
+    margin-top: 2rem;
+    padding: 1rem 1rem 1.25rem;
+}
+
+.secao h2 {
+    margin: 0 0 .5rem;
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: var(--amarelo);
+}
+
+/* Os colchetes < > do "< community >"; só decoração, leitores de tela ignoram */
+.secao h2::before,
+.secao h2::after {
+    color: var(--caranguejo);
+}
+
+.secao h2::before {
+    content: "<";
+    content: "<" / "";
+    margin-right: .5ch;
+}
+
+.secao h2::after {
+    content: ">";
+    content: ">" / "";
+    margin-left: .5ch;
+}
+
+/* Falta comprar: painel cheio com cantos "pixelados" */
+.secao--pendentes {
+    --p: 6px;
+    background: var(--painel);
+    clip-path: polygon(
+        var(--p) 0, calc(100% - var(--p)) 0, calc(100% - var(--p)) var(--p), 100% var(--p),
+        100% calc(100% - var(--p)), calc(100% - var(--p)) calc(100% - var(--p)),
+        calc(100% - var(--p)) 100%, var(--p) 100%, var(--p) calc(100% - var(--p)),
+        0 calc(100% - var(--p)), 0 var(--p), var(--p) var(--p)
+    );
+}
+
+/* Comprados: só contorno tracejado, recua em relação ao painel cheio */
+.secao--comprados {
+    border: 2px dashed var(--contorno);
+}
+
+.secao--comprados h2 {
+    color: var(--texto-suave);
+}
+
+/* ---------- Itens (o <li> é gerado pelo main.js) ---------- */
+
+.borda-lista {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+}
+
+.item-compra {
+    align-items: center;
+    gap: .5rem;
+    min-height: 3.5rem;
+}
+
+.item-compra + .item-compra {
+    border-top: 2px dotted var(--linha);
+}
+
+.item-compra > div:first-child {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+}
+
+.item-compra > div:last-child {
+    flex: none;
+}
+
+/* Nome do item: campo de texto que se parece com texto até receber hover ou foco */
+.item-compra input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--alvo);
+    padding: .25rem .5rem;
+    font: inherit;
+    color: var(--branco);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px dashed transparent;
+    border-radius: 0;
+    text-overflow: ellipsis;
+}
+
+.item-compra input[type="text"]:not(:disabled):hover {
+    border-bottom-color: var(--contorno);
+}
+
+.item-compra input[type="text"]:focus-visible {
+    outline-offset: 0;
+    background: rgb(255 255 255 / .06);
+}
+
+/* O README prevê inputs desabilitados no modo de edição: manter o texto legível */
+.item-compra input:disabled {
+    color: var(--branco);
+    -webkit-text-fill-color: var(--branco);
+    opacity: 1;
+    background: transparent;
+}
+
+/* Checkbox em pixel: a caixa é desenhada no ::before; o input mantém 44px de área de toque */
+.item-compra input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--alvo);
+    height: var(--alvo);
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.item-compra input[type="checkbox"]::before {
+    content: "";
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid var(--amarelo);
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 68%;
+    clip-path: polygon(
+        3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px,
+        100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%,
+        3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px), 0 3px, 3px 3px
+    );
+}
+
+.item-compra input[type="checkbox"]:hover::before {
+    background-color: rgb(255 205 0 / .25);
+}
+
+/* Marcado: caixa preenchida + ✓ em pixel. O ✓ é um SVG inline na cor --noite */
+.item-compra input[type="checkbox"]:checked::before {
+    background-color: var(--amarelo);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5' shape-rendering='crispEdges'%3E%3Cpath fill='%2318073B' d='M6 0h2v1H6zM5 1h2v1H5zM0 2h2v1H0zM4 2h2v1H4zM1 3h4v1H1zM2 4h2v1H2z'/%3E%3C/svg%3E");
+}
+
+/* Marcado: texto riscado e mais suave. Funciona no lugar (comportamento atual)
+   e na lista "Comprados" (modelo do README, onde o span.itens-comprados vem depois do checkbox) */
+.item-compra input[type="checkbox"]:checked + input[type="text"],
+.item-compra input[type="checkbox"]:checked + .itens-comprados,
+.itens-comprados {
+    color: var(--texto-suave);
+    -webkit-text-fill-color: var(--texto-suave);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+}
+
+.itens-comprados {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: .25rem .5rem;
+    overflow-wrap: anywhere;
+}
+
+/* Lixeira: 44px de toque; vira vermelho cheio no hover */
+.deletar {
+    display: inline-grid;
+    place-items: center;
+    width: var(--alvo);
+    height: var(--alvo);
+    font-size: 1.125rem;
+    color: var(--caranguejo);
+}
+
+.deletar:hover {
+    color: var(--noite);
+    background: var(--caranguejo);
+}
+
+/* ---------- Estado vazio: some assim que a lista tem algum <li> ---------- */
+
+.vazio {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding: .5rem .25rem 0;
+    font-size: 1.125rem;
+    color: var(--texto-suave);
+}
+
+.vazio img {
+    flex: none;
+    width: 4rem;
+    height: auto;
+}
+
+.borda-lista:not(:empty) ~ .vazio {
+    display: none;
+}
+
+/* Único movimento da página: o caranguejo entra de lado, em passos, uma vez */
+@media (prefers-reduced-motion: no-preference) {
+    .secao--pendentes .vazio img {
+        animation: caranguejo-de-lado .9s steps(9) 1 both;
+    }
+}
+
+@keyframes caranguejo-de-lado {
+    from { transform: translateX(-3.5rem); }
+    to   { transform: translateX(0); }
+}
+
+/* ---------- Rodapé ---------- */
+
+.pagina > footer {
+    margin-top: 2.5rem;
+    font-size: 1rem;
+    text-align: center;
+    color: rgb(255 255 255 / .7);
+}
+
+/* ---------- Telas maiores ---------- */
+
+@media (min-width: 48rem) {
+    .pagina {
+        padding-top: 3rem;
+    }
+
+    .topo__logo {
+        height: 6.5rem;
+    }
+
+    .secao {
+        padding-inline: 1.5rem;
+    }
+}
+
+/* ---------- Alto contraste do sistema ---------- */
+
+@media (forced-colors: active) {
+    .item-compra input[type="checkbox"]::before {
+        border-color: CanvasText;
+    }
+
+    .item-compra input[type="checkbox"]:checked::before {
+        background-color: Highlight;
+    }
+}
